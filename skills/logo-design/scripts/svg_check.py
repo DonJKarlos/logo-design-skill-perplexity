@@ -28,7 +28,7 @@ def render(path, outdir, size):
         return 'cairosvg indisponible: rendu PNG impossible'
     os.makedirs(outdir, exist_ok=True)
     out = os.path.join(outdir, os.path.splitext(os.path.basename(path))[0] + '.png')
-    cairosvg.svg2png(url=path, write_to=out, output_width=size, output_height=size)
+    cairosvg.svg2png(url=path, write_to=out, output_width=size)
     return out
 
 if __name__ == '__main__':
@@ -40,4 +40,8 @@ if __name__ == '__main__':
     for f in a.files:
         print('==', f)
         for i in audit(f): print(' ', i)
-        if a.png: print('  PNG:', render(f, a.png, a.size))
+        if a.png and not any(i.startswith('ERREUR') for i in audit(f)):
+            try:
+                print('  PNG:', render(f, a.png, a.size))
+            except Exception as e:
+                print('  PNG ERREUR:', e)
